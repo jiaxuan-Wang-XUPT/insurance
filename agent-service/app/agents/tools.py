@@ -8,7 +8,7 @@ from app.infra.database import AsyncSessionFactory
 from app.modules.insurance_plan.schemas import InsurancePlanCreate
 from app.modules.insurance_plan.service import InsurancePlanService
 from app.modules.product.service import ProductService
-
+from langgraph.types import interrupt
 
 @tool
 async def query_candidate_products(

@@ -4,7 +4,6 @@ from contextlib import asynccontextmanager
 import uvicorn
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
-from app.agents.insurance_advisor import init_insurance_agent
 from app.core.config import settings
 from app.core.exceptions import ApplicationError
 from app.core.logging import configure_logging, get_logger
@@ -13,6 +12,7 @@ from app.modules.chat_thread.exceptions import ChatThreadNotFoundError
 from app.modules.chat_thread.router import router as chat_thread_router
 from app.modules.product.router import router as product_router
 from app.modules.chat.router import router as chat_router
+from app.agents.orchestrator import init_insurance_orchestrator
 
 # 初始化日志系统
 configure_logging(settings.logging.level)
@@ -32,7 +32,7 @@ async def lifespan(app: FastAPI):
         # 2.初始化Checkpointer（注意：目前只赋给局部变量，退出 lifespan 后就没人能用了，
         checkpointer = await init_checkpointer()
         # 3.初始化保险顾问Agent
-        app.state.agent = init_insurance_agent(checkpointer)
+        app.state.agent = init_insurance_orchestrator(checkpointer)
         yield
     finally:
         logger.info("应用关闭中... ")
